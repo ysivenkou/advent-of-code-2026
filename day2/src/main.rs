@@ -2,22 +2,15 @@ use std::fs;
 
 fn maximize_travel_distance(program: &str) -> String {
     let mut instructions: Vec<char> = program.chars().collect();
-    instructions.sort_by_key(|i| match i {
-        'r' => 0,
-        'o' => 5,
-        'y' => 4,
-        'g' => 3,
-        'b' => 2,
-        'v' => 1,
-        _ => panic!("Unknown waypoint color: {}", i),
-    });
+    instructions.sort_by_key(|&c| "rvbgyo"
+        .find(c)
+        .expect(&format!("Unknown waypoint color: {}", c))
+    );
     instructions.into_iter().collect()
 }
 
 fn robot_travel_distance(program: &str) -> usize {
-    let mut result = 0;
     let mut current_pos = 0;
-
     program
         .chars()
         .map(|c| {
