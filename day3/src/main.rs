@@ -55,32 +55,24 @@ impl ForestMap {
                         if self.data[i2][j2] == '.' {
                             continue;
                         } else {
-                            let a = (i2 - i) as i32;
-                            let b = (j2 - j) as i32;
+                            let a = i2 - i;
+                            let b = j2 - j;
 
-                            let i3 = i2 as i32 + b;
-                            let j3 = j2 as i32 - a;
+                            let i3 = i2 + b;
+                            let j3 = j2.checked_sub(a).unwrap_or(self.m);
 
-                            let i4 = i3 - a;
-                            let j4 = j3 - b;
+                            let i4 = i3.checked_sub(a).unwrap_or(self.n);
+                            let j4 = j3.checked_sub(b).unwrap_or(self.m);
 
                             if 0 <= i3
-                                && i3 < self.n as i32
-                                && 0 <= j3
-                                && j3 <= self.m as i32
-                                && 0 <= i4
-                                && i4 < self.n as i32
-                                && 0 <= j4
-                                && j4 <= self.m as i32
+                                && i3 < self.n
+                                && j3 < self.m
+                                && i4 < self.n
+                                && j4 < self.m
+                                && self.data[i3][j3] == '#'
+                                && self.data[i4][j4] == '#'
                             {
-                                let i3 = i3 as usize;
-                                let j3 = j3 as usize;
-                                let i4 = i4 as usize;
-                                let j4 = j4 as usize;
-
-                                if self.data[i3][j3] == '#' && self.data[i4][j4] == '#' {
-                                    result += 1;
-                                }
+                                result += 1;
                             }
                         }
                     }
@@ -91,20 +83,16 @@ impl ForestMap {
     }
 }
 
-fn make_map(input: &str) -> Vec<Vec<char>> {
-    input.lines().map(|l| l.chars().collect()).collect()
-}
-
 fn main() {
     let filepath = "./day3/input.txt";
     let input = fs::read_to_string(filepath).unwrap();
     let forest_map = ForestMap::from_str(&input).unwrap();
-    
+
     let result = forest_map.find_squares();
-    println!("{}", result);  // 336
+    println!("{}", result); // 336
 
     let result = forest_map.find_squares_with_rotated();
-    println!("{}", result);  // 1548
+    println!("{}", result); // 1548
 }
 
 #[cfg(test)]
@@ -140,13 +128,19 @@ mod tests {
             ("#...#\n.....\n.....\n.....\n#...#\n", 1),
             (".#...\n....#\n.....\n#....\n...#.\n", 1),
             ("..#..\n.....\n#...#\n.....\n..#..\n", 1),
-            ("....#..\n.......\n#......\n.......\n......#\n.......\n..#....\n", 1),
-            
-            ("#..#..#\n.......\n.......\n#..#..#\n.......\n.......\n#..#..#\n", 6),
-            ("..#....\n....#..\n.#....#\n...#...\n#....#.\n..#....\n....#..\n", 6),
-
+            (
+                "....#..\n.......\n#......\n.......\n......#\n.......\n..#....\n",
+                1,
+            ),
+            (
+                "#..#..#\n.......\n.......\n#..#..#\n.......\n.......\n#..#..#\n",
+                6,
+            ),
+            (
+                "..#....\n....#..\n.#....#\n...#...\n#....#.\n..#....\n....#..\n",
+                6,
+            ),
             ("#.###\n.##.#\n##.##\n.#.#.\n.##.#\n", 5),
-            
             (
                 "#######\n#######\n#######\n#######\n#######\n#######\n#######\n",
                 196,
