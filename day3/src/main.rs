@@ -50,8 +50,8 @@ impl ForestMap {
                 if self.data[i][j] == '.' {
                     continue;
                 }
-                for i2 in (i..self.n) {
-                    for j2 in (j + 1..self.m) {
+                for i2 in i..self.n {
+                    for j2 in j + 1..self.m {
                         if self.data[i2][j2] == '.' {
                             continue;
                         } else {
@@ -64,8 +64,7 @@ impl ForestMap {
                             let i4 = i3.checked_sub(a).unwrap_or(self.n);
                             let j4 = j3.checked_sub(b).unwrap_or(self.m);
 
-                            if 0 <= i3
-                                && i3 < self.n
+                            if i3 < self.n
                                 && j3 < self.m
                                 && i4 < self.n
                                 && j4 < self.m
