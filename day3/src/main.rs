@@ -89,10 +89,10 @@ fn main() {
     let forest_map = ForestMap::from_str(&input).unwrap();
 
     let result = forest_map.find_squares();
-    println!("{}", result); // 336
+    println!("{}", result);
 
     let result = forest_map.find_squares_with_rotated();
-    println!("{}", result); // 1548
+    println!("{}", result);
 }
 
 #[cfg(test)]
