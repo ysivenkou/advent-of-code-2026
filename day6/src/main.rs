@@ -94,7 +94,7 @@ impl LightGrid {
         let mut queue = VecDeque::new();
         queue.push_back((corner_id, 0));
         while let Some((v, d)) = queue.pop_front() {
-            let mut node = self.graph.get_mut(&v).unwrap();
+            let node = self.graph.get_mut(&v).unwrap();
             if node.corners_distance[distance_index] != -1 {
                 continue;
             }
@@ -316,7 +316,7 @@ mod tests {
     #[test]
     fn test_reset_corner_distances_works() {
         let mut light_grid = get_test_grid();
-        for i in (0..2) {
+        for i in 0..2 {
             light_grid
                 .graph
                 .values_mut()
@@ -337,7 +337,7 @@ mod tests {
             [1, 2, 2, 0, 3, 2, 4, 3, 1], // 4
             [3, 2, 2, 4, 1, 2, 0, 1, 3], // 7
         ];
-        for i in (0..2) {
+        for i in 0..2 {
             for (&c, e) in [2, 3, 4, 7].iter().zip(expected) {
                 light_grid.reset_corner_distances(i);
                 light_grid.calculate_corner_distances(c, i);
