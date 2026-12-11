@@ -1,0 +1,153 @@
+use std::fs;
+use std::str::FromStr;
+
+struct ForestMap {
+    data: Vec<Vec<char>>,
+    n: usize,
+    m: usize,
+}
+
+impl FromStr for ForestMap {
+    type Err = ();
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let data: Vec<Vec<char>> = s.lines().map(|l| l.chars().collect()).collect();
+        Ok(Self {
+            n: data.len(),
+            m: data[0].len(),
+            data,
+        })
+    }
+}
+
+impl ForestMap {
+    fn find_squares(&self) -> u32 {
+        let mut result = 0;
+        for i in 0..self.n {
+            for j in 0..self.m {
+                if self.data[i][j] == '.' {
+                    continue;
+                }
+                let mut square_size = 1;
+                while i + square_size < self.n && j + square_size < self.m {
+                    if self.data[i + square_size][j] == '#'
+                        && self.data[i][j + square_size] == '#'
+                        && self.data[i + square_size][j + square_size] == '#'
+                    {
+                        result += 1;
+                    }
+                    square_size += 1;
+                }
+            }
+        }
+        result
+    }
+
+    fn find_squares_with_rotated(&self) -> u32 {
+        let mut result = 0;
+        for i in 0..self.n {
+            for j in 0..self.m {
+                if self.data[i][j] == '.' {
+                    continue;
+                }
+                for i2 in i..self.n {
+                    for j2 in j + 1..self.m {
+                        if self.data[i2][j2] == '.' {
+                            continue;
+                        } else {
+                            let a = i2 - i;
+                            let b = j2 - j;
+
+                            let i3 = i2 + b;
+                            let j3 = j2.checked_sub(a).unwrap_or(self.m);
+
+                            let i4 = i3.checked_sub(a).unwrap_or(self.n);
+                            let j4 = j3.checked_sub(b).unwrap_or(self.m);
+
+                            if i3 < self.n
+                                && j3 < self.m
+                                && i4 < self.n
+                                && j4 < self.m
+                                && self.data[i3][j3] == '#'
+                                && self.data[i4][j4] == '#'
+                            {
+                                result += 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        result
+    }
+}
+
+fn main() {
+    let filepath = "./day03/input.txt";
+    let input = fs::read_to_string(filepath).unwrap();
+    let forest_map = ForestMap::from_str(&input).unwrap();
+
+    let result = forest_map.find_squares();
+    println!("{}", result);
+
+    let result = forest_map.find_squares_with_rotated();
+    println!("{}", result);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_find_squares_works() {
+        let testcases = [
+            ("#...#\n.....\n.....\n.....\n#...#\n", 1),
+            (".#..#\n.....\n.....\n.#..#\n.....\n", 1),
+            (".....\n.....\n.##..\n.##..\n.....\n", 1),
+            ("#.###\n.##.#\n##.##\n.#.#.\n.##.#\n", 1),
+            ("#..#\n.##.\n.##.\n#..#\n", 2),
+            ("#...#\n.....\n..#.#\n.....\n#.#.#\n", 2),
+            (
+                "#...#..\n.......\n..#...#\n.......\n#...#..\n.......\n..#...#\n",
+                2,
+            ),
+            (".##..\n.##.#\n.....\n#.##.\n..##.\n", 2),
+            ("#.#.#\n.....\n#.#.#\n.....\n#.#.#\n", 5),
+            ("#####\n#####\n#####\n#####\n#####\n", 30),
+        ];
+        for testcase in testcases {
+            let forest_map = ForestMap::from_str(testcase.0).unwrap();
+            assert_eq!(forest_map.find_squares(), testcase.1);
+        }
+    }
+
+    #[test]
+    fn test_find_squares_with_rotated_works() {
+        let testcases = [
+            ("#...#\n.....\n.....\n.....\n#...#\n", 1),
+            (".#...\n....#\n.....\n#....\n...#.\n", 1),
+            ("..#..\n.....\n#...#\n.....\n..#..\n", 1),
+            (
+                "....#..\n.......\n#......\n.......\n......#\n.......\n..#....\n",
+                1,
+            ),
+            (
+                "#..#..#\n.......\n.......\n#..#..#\n.......\n.......\n#..#..#\n",
+                6,
+            ),
+            (
+                "..#....\n....#..\n.#....#\n...#...\n#....#.\n..#....\n....#..\n",
+                6,
+            ),
+            ("#.###\n.##.#\n##.##\n.#.#.\n.##.#\n", 5),
+            (
+                "#######\n#######\n#######\n#######\n#######\n#######\n#######\n",
+                196,
+            ),
+        ];
+        for testcase in testcases {
+            let forest_map = ForestMap::from_str(testcase.0).unwrap();
+            assert_eq!(forest_map.find_squares_with_rotated(), testcase.1);
+        }
+    }
+}
